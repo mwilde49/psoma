@@ -49,3 +49,35 @@ nextflow run psomagen_bulk_rna_seq_pipeline.nf -c pipeline.config
 ## Ecosystem
 
 Pipeline repo (this) → Container (.sif) → HPC framework (mwilde49/hpc) deploys via `pipeline_manager.sh`.
+
+## Framework Integration (Hyperion Compute v6.0.0)
+
+This submodule is consumed by the HPC framework at `/groups/tprice/pipelines` (mwilde49/hpc).
+Pinned to v2.0.0 in the parent repo.
+
+### Config contract (what parent framework sets)
+
+The parent framework's `tjp-launch` generates a Nextflow `pipeline.config` from the user's YAML.
+Key fields passed through:
+- `params.output_directory` — pipeline outputs go here (scratch path)
+- `params.config_directory` — points to the submodule root (scripts/refs live here)
+- `params.samples_file` — one sample name per line
+
+### Batch execution (v6.0.0)
+
+`tjp-batch psoma samplesheet.csv` runs all samples from a CSV with columns:
+`sample,fastq_1,fastq_2,project_id,sample_id,library_id,run_id`
+
+The batch launcher calls `samplesheet_to_samples_file()` to generate the samples_file
+and `samplesheet_infer_fastq_dir()` to infer fastq_dir from the first row's fastq_1 path.
+
+### Titan metadata fields
+
+Parent framework reads these optional fields from the user config YAML:
+- `titan_project_id` → PRJ-xxxx
+- `titan_sample_id` → SMP-xxxx
+- `titan_library_id` → LIB-xxxx
+- `titan_run_id` → RUN-xxxx
+
+These are recorded in a local PLR-xxxx metadata JSON, not in this pipeline's config.
+Do NOT add these to pipeline.config or psomagen_bulk_rna_seq_pipeline.nf — they are framework-level only.
