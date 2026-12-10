@@ -387,6 +387,7 @@ process generate_qualimap_reports {
     echo "  Filtered BAM files: ${filtered_files}" | tee -a ${output_directory}/0_nextflow_logs/qualimap_report.log
 
     echo "bash ${config_directory}/generate_qualimap_report.sh ${output_directory} ${num_threads} ${reference_gtf} ${is_paired_end}" | tee -a ${output_directory}/0_nextflow_logs/qualimap_report.log
+    set -o pipefail  # without this the exit status of the script is lost behind the pipe to tee
     bash "${config_directory}/generate_qualimap_report.sh" "${output_directory}" "${num_threads}" "${reference_gtf}" "${is_paired_end}" | tee -a ${output_directory}/0_nextflow_logs/qualimap_report.log
 
     if [ "\$?" -ne 0 ]; then
