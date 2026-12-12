@@ -600,6 +600,15 @@ workflow {
     assert is_paired_end != null : "ERROR: 'paired_end' must be defined!"
     assert read1_suffix != null : "ERROR: 'read1_suffix' must be defined!"
 
+    // Pre-flight checks: fail at launch instead of hanging or failing hours later
+    if (params.run_rna_pipeline) {
+        assert file(samples_file).exists() : "ERROR: samples_file not found: ${samples_file}"
+        assert file(samples_file).readLines().any { it.trim() } : "ERROR: samples_file is empty: ${samples_file}"
+        assert file("${hisat2_index}.1.ht2").exists() || file("${hisat2_index}.1.ht2l").exists() : "ERROR: HISAT2 index not found at: ${hisat2_index}"
+        assert file(reference_gtf).exists() : "ERROR: reference_gtf not found: ${reference_gtf}"
+        assert file(illumina_clip_file).exists() : "ERROR: illumina_clip_file not found: ${illumina_clip_file}"
+    }
+
     // Running FastQC and MultiQC Reports
     if (params.run_fastqc) {
         log.info "Running FastQC and MultiQC"
