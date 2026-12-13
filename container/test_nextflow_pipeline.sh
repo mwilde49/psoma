@@ -45,7 +45,8 @@ done
 
 # Create temp working directory (this becomes config_directory)
 WORKDIR=$(mktemp -d)
-trap "rm -rf $WORKDIR" EXIT
+# KEEP_WORKDIR=1 keeps the outputs for inspection
+[[ -n "${KEEP_WORKDIR:-}" ]] || trap "rm -rf $WORKDIR" EXIT
 
 echo "Working directory: $WORKDIR"
 echo ""
@@ -114,6 +115,7 @@ params.proj_name = 'Integration-Test'
 params.species = 'Human'
 
 params.config_directory = '${WORKDIR}'
+params.output_directory = '${WORKDIR}'
 params.fastq_files = '${WORKDIR}/fastq'
 params.samples_file = '${WORKDIR}/rna_seq_samples.txt'
 
@@ -215,6 +217,16 @@ check_output "StringTie merged TPM"        "${WORKDIR}/5_stringtie_counts_output
 check_output "featureCounts CSV"           "${WORKDIR}/6_raw_counts_output/raw_feature_counts.csv"
 check_output "HTSeq raw counts"            "${WORKDIR}/6_raw_counts_output/raw_htseq_counts.csv"
 check_output "Pipeline stats log"          "$(ls ${WORKDIR}/7_pipeline_stats_*.log 2>/dev/null | head -1)"
+
+echo ""
+# Existence is not enough: compare the numbers with values derived from the input data
+echo ""
+echo -e "${YELLOW}Checking output content...${NC}"
+if python3 "${SCRIPT_DIR}/check_content.py" "${WORKDIR}" "${TEST_DATA}"; then
+    PASS=$((PASS + 1))
+else
+    FAIL=$((FAIL + 1))
+fi
 
 echo ""
 echo -e "${GREEN}PASSED: ${PASS}${NC}  ${RED}FAILED: ${FAIL}${NC}"
