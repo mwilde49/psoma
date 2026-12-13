@@ -36,3 +36,13 @@ id_ed25519_threadripper_pullonly*
 
 # Local handoff notes: they name samples and paths, and this repo is public
 RESTART_CLAUDE.md
+
+# Local outputs and working files (this repo is public): top-level only
+/*.zip
+/*.pdf
+/*.tsv
+/*_counts_and_qc/
+/results/
+/provenance/
+/validation_talk/
+/VALIDATION_PLAN*.md
