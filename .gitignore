@@ -24,3 +24,15 @@ Thumbs.db
 
 # Claude Code
 .claude/
+
+# Juno read-only inspection SSH keys (never commit — live only in ~/.ssh)
+id_ed25519_juno_inspect*
+id_ed25519_juno_pullonly*
+id_ed25519_juno_statusonly*
+
+# Threadripper read-only inspection SSH keys (never commit — live only in ~/.ssh)
+id_ed25519_threadripper_inspect*
+id_ed25519_threadripper_pullonly*
+
+# Local handoff notes: they name samples and paths, and this repo is public
+RESTART_CLAUDE.md
